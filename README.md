@@ -1,0 +1,67 @@
+# lib-ascii-table
+
+Print simple ASCII tables in Java. Dependency-free fork of [freva/ascii-table](https://github.com/freva/ascii-table). Public types live in `net.enjun.ewer.lib.asciitable`.
+
+How to build, format, and print: **[Developer guide](docs/developer-guide.md)**.  
+Agents: start at **[AGENTS.md](AGENTS.md)**.
+
+## Get it
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>enjun.ewer.lib</groupId>
+  <artifactId>ascii-table</artifactId>
+  <version>2.0.0</version>
+</dependency>
+```
+
+Gradle: `compile 'enjun.ewer.lib:ascii-table:2.0.0'`
+
+JDK 21. No runtime dependencies.
+
+## How to
+
+One-shot print from arrays:
+
+```java
+import net.enjun.ewer.lib.asciitable.AsciiTable;
+
+String[] headers = {"Name", "Mass"};
+String[][] data = {
+        {"Earth", "1.00"},
+        {"Mars", "0.11"}};
+System.out.println(AsciiTable.getTable(headers, data));
+```
+
+```
++-------+------+
+| Name  | Mass |
++-------+------+
+| Earth | 1.00 |
++-------+------+
+|  Mars | 0.11 |
++-------+------+
+```
+
+Build a table, then print. Column names are also keys. A `String.format` pattern such as `"%.2f"` is applied at print time; a value the pattern cannot format is printed raw.
+
+```java
+import net.enjun.ewer.lib.asciitable.Table;
+
+Table table = Table.create();
+table.addColumn("Name");
+table.addColumn("Mass").format("%.2f");
+table.addRow("Earth", 1.0);
+table.addRow("Mars", 0.107);
+System.out.println(table);
+```
+
+`maxWidth` and `fixedWidth` include borders. Icons and ANSI color stay aligned because width is measured in display columns.
+
+Collections, streams, alignments, overflow, footers, and border styles are in the [developer guide](docs/developer-guide.md).
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).
