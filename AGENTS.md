@@ -21,7 +21,8 @@ TableCollector.toTable(...)   stream → table string
 | Collection table | `TablePrinter.getTable(list, columns)` with `new Column().header(...).with(...)` |
 | Stream table | `stream.collect(TableCollector.toTable(columns))` |
 | Numeric cells | `column.format("%.2f")` — failed format prints the raw value |
-| Key column that must stay intact | `column.noTruncate()` |
+| Key column that must stay intact when squeezed | `column.noTruncate()` |
+| Lock a column width | `column.fixedWidth(n)` (padding included) |
 | Fit a terminal | `table.maxWidth(n)` or `table.fixedWidth(n)` (borders included) |
 | Icon or color in a cell | `Unicode.CHECK` and `Ansi.format(text, Ansi.GREEN)` |
 | Fancy borders | `table.border(TablePrinter.FANCY_ASCII)` |
@@ -57,3 +58,14 @@ TableCollector.toTable(...)   stream → table string
 | Human-oriented how | [docs/developer-guide.md](docs/developer-guide.md) |
 | First print and coordinates | [README.md](README.md) |
 | Printed gallery | run `TableDemo` |
+
+## Requirements
+
+## noTruncate is shrink-only
+
+We do this because noTruncate should only affect shrinkage, not expansion.
+
+Therefore: `Column.noTruncate()` keeps a column at content width when the table is squeezed. It does not prevent the column from growing when the table is stretched.
+
+Applies to: column width fitting, `table.maxWidth`, and `table.fixedWidth`.
+Learned: 2026-12-26.

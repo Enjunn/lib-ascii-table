@@ -408,14 +408,19 @@ public class TablePrinter {
     if (extra <= 0 || result.length == 0) {
       return;
     }
-    int[] growable = IntStream.range(0, columns.length)
-            .filter(i -> !columns[i].isNoTruncate())
-            .toArray();
-    if (growable.length == 0) {
-      growable = new int[]{result.length - 1};
-    }
-    for (int i = 0; i < extra; i++) {
-      result[growable[i % growable.length]]++;
+    // noTruncate only blocks shrink; growth stops at each column's maxWidth
+    int cursor = 0;
+    int stalled = 0;
+    while (extra > 0 && stalled < result.length) {
+      int i = cursor % result.length;
+      cursor++;
+      if (result[i] < columns[i].getMaxWidth()) {
+        result[i]++;
+        extra--;
+        stalled = 0;
+      } else {
+        stalled++;
+      }
     }
   }
 

@@ -73,7 +73,9 @@ public class Table {
 
   /**
    * Exact printed table width, including borders.
-   * Narrow tables grow flexible columns; wide tables shrink them.
+   * Narrow tables grow columns that are still under {@link Column#getMaxWidth()};
+   * wide tables shrink them. A column already at max width stays there.
+   * If every column is at max, the printed table may be narrower than {@code fixedWidth}.
    */
   public Table fixedWidth(int fixedWidth) {
     this.fixedWidth = fixedWidth;

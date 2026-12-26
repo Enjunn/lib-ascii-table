@@ -242,4 +242,32 @@ public class TableTest {
             assertEquals(24, DisplayWidth.width(line));
         }
     }
+
+    @Test
+    public void columnFixedWidthStaysPutWhenTableStretches() {
+        Table table = Table.create().fixedWidth(24);
+        table.addColumn("Id").fixedWidth(5);
+        table.addColumn("Name");
+        table.addRow("1", "Io");
+
+        String[] lines = table.asString().split("\\R");
+        assertEquals("+-----+----------------+", lines[0]);
+        for (String line : lines) {
+            assertEquals(24, DisplayWidth.width(line));
+        }
+    }
+
+    @Test
+    public void noTruncateColumnMayGrowWhenTableStretches() {
+        Table table = Table.create().fixedWidth(24);
+        table.addColumn("Id").noTruncate();
+        table.addColumn("Name");
+        table.addRow("1", "Io");
+
+        String[] lines = table.asString().split("\\R");
+        assertTrue(lines[0].startsWith("+----"));
+        for (String line : lines) {
+            assertEquals(24, DisplayWidth.width(line));
+        }
+    }
 }

@@ -90,7 +90,7 @@ System.out.println(table);
 
 `addColumn("Name")` uses the name as the header and as the key for `addRow(Map)` and `setCell(row, name, value)`. `addColumn()` adds an unnamed column. `addColumn(column)` accepts a prepared `Column`.
 
-`addColumn` returns the live `Column`, so alignment, width, overflow, visibility, `noTruncate()`, and `format(...)` can be set on the same call.
+`addColumn` returns the live `Column`, so alignment, width, overflow, visibility, `noTruncate()`, `fixedWidth(...)`, and `format(...)` can be set on the same call.
 
 A `Table` column sizes to its content until a table or column width is set. Overflow on a squeezed `Table` column defaults to `ELLIPSIS_RIGHT`.
 
@@ -126,8 +126,9 @@ table.addRow("Mars", "n/a");  // prints n/a
 
 `maxWidth` and `fixedWidth` include borders.
 
-- `maxWidth(n)` is a ceiling. Flexible columns shrink first. A `noTruncate()` column keeps its content width.
-- `fixedWidth(n)` is exact. Narrow tables grow flexible columns. Wide tables shrink them.
+- `maxWidth(n)` is a ceiling. Flexible columns shrink first. A `noTruncate()` column keeps its content width when squeezed. `noTruncate()` does not block growth.
+- `fixedWidth(n)` is exact when the columns can absorb the difference. Narrow tables grow columns that are still under their max width. Wide tables shrink them. A column at max width stays there. If every column is at max, the printed table may be narrower than `n`.
+- `column.fixedWidth(n)` sets that column's min and max to `n`, including cell padding.
 - If the minimum widths cannot fit, printing throws `IllegalArgumentException`.
 
 When a `Table` column is squeezed, the default overflow is a trailing `…`.
@@ -267,7 +268,7 @@ new Column().header("Name")
         .with(planet -> planet.name);
 ```
 
-`visible(false)` drops the column from the printed table. `minWidth(n)` keeps a column from shrinking below `n`. `footer("Average")` prints a summary row. `header(...)` / `footer(...)` on the builder cannot be combined with `Column[]` data.
+`visible(false)` drops the column from the printed table. `minWidth(n)` keeps a column from shrinking below `n`. `fixedWidth(n)` locks min and max at `n`. `footer("Average")` prints a summary row. `header(...)` / `footer(...)` on the builder cannot be combined with `Column[]` data.
 
 ### Overflow
 

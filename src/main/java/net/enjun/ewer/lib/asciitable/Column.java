@@ -135,6 +135,16 @@ public class Column {
         return this;
     }
 
+    /**
+     * Lock this column at {@code width}, including cell padding.
+     * Sets min and max to the same value. Overflow is left unchanged.
+     */
+    public Column fixedWidth(int width) {
+        this.minWidth = width;
+        this.maxWidth = width;
+        return this;
+    }
+
     /** Use {@link Column#maxWidth(int)} instead */
     @Deprecated
     public Column maxColumnWidth(int maxWidth) { return maxWidth(maxWidth); }
@@ -147,6 +157,7 @@ public class Column {
 
     /**
      * Keep this column at its content width when the table is squeezed.
+     * Does not block growth when the table is stretched.
      * Other columns absorb the horizontal budget. Useful for index and key columns.
      */
     public Column noTruncate() {
