@@ -416,7 +416,7 @@ table.addRow(String.valueOf(Unicode.CHECK), "Earth", Ansi.format("OK", Ansi.GREE
 table.addRow(String.valueOf(Unicode.WARNING), "Mars", Ansi.format("HOLD", Ansi.YELLOW));
 ```
 
-`Ansi.format(text, Ansi.GREEN)` wraps the text and resets at each line so color does not bleed. `Ansi` and `Unicode` are local copies in this package; the library does not depend on another module for them.
+`Ansi.format(text, Ansi.GREEN)` wraps the text and resets at each CR, LF, or CRLF line break so color does not bleed. `Ansi` and `Unicode` are local copies in this package; the library does not depend on another module for them.
 
 `DisplayWidth.width(text)` and `DisplayWidth.maxLineWidth(text)` are public if a caller needs the same measurement.
 

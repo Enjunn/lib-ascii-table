@@ -27,21 +27,13 @@ package net.enjun.ewer.lib.asciitable;
  * </p>
  * <p>
  * The {@link #format(String, Ansi...)} method is the primary entry point for
- * most use cases. It correctly handles multi-line strings by resetting and
- * re-applying formatting on each line to prevent color bleed.
+ * most use cases. It resets and re-applies formatting on each CR, LF, or CRLF
+ * line break so color does not bleed across lines. Enum {@code toString()}
+ * returns the constant name; print {@link #getCode()} or use {@code format}.
  * </p>
- *
- * <h3>Thread Safety</h3>
  * <p>
- * This class is explicitly thread-safe. All static fields are final, the enum
- * instances are immutable, and the {@code format} and {@code generate} methods
- * use only local variables and thread-confined {@link StringBuilder} instances.
- * </p>
- *
- * <h3>Resource Management</h3>
- * <p>
- * No external resources (files, sockets, etc.) are used. All memory is managed
- * on the stack via immutable strings and locally scoped builders.
+ * This type is thread-safe. Enum instances and static fields are immutable, and
+ * {@code format} uses only local variables.
  * </p>
  *
  * @see <a href="https://en.wikipedia.org/wiki/ANSI_escape_code">ANSI escape
@@ -54,6 +46,7 @@ package net.enjun.ewer.lib.asciitable;
  * @author Key Bridge
  * @since v0.0.1 created 2024-02-11
  * @since v3.7.0 rewritten 2024-12-03 as enum with format function
+ * @since v1.0.0 fixed 2026-12-26 CR/LF reset, NONE, FAINT, and NORMAL
  */
 public enum Ansi {
 
@@ -72,9 +65,13 @@ public enum Ansi {
    */
   BOLD("1"),
   /**
-   * Normal / decreased intensity (not widely supported).
+   * Faint / decreased intensity (not widely supported).
    */
-  NORMAL("2"),
+  FAINT("2"),
+  /**
+   * Normal intensity: neither bold nor faint.
+   */
+  NORMAL("22"),
   /**
    * Italic (not consistently supported across terminals).
    */
@@ -84,7 +81,7 @@ public enum Ansi {
    */
   UNDERLINE("4"),
   /**
-   * Slow blink (less than 150ms).
+   * Slow blink (less than 150 per minute).
    */
   SLOW_BLINK("5"),
   /**
@@ -183,55 +180,12 @@ public enum Ansi {
   WHITE_BACKGROUND("47");
 
   /**
-   * The raw ANSI numeric code for this attribute.
-   * <p>
-   * <strong>Design note:</strong> Kept package-private (default visibility)
-   * because it is only used internally by {@link #generate(Ansi...)} and
-   * {@link #getCode()}. This maintains strict encapsulation while avoiding
-   * unnecessary accessor overhead.
-   */
-  /*
-   * package-private
-   */ final String code;
-
-  /**
-   * Private constructor used only during enum initialization.
-   *
-   * @param ansiCode the raw ANSI code (without prefix or postfix)
-   */
-  private Ansi(String ansiCode) {
-    this.code = ansiCode;
-  }
-
-  /**
-   * Returns the full ANSI escape sequence for this single attribute, ready to
-   * be printed to a terminal.
-   * <p>
-   * Example: {@code Ansi.RED.getCode()} returns {@code "\u001B[31m"}.
-   * </p>
-   *
-   * @return the encoded ANSI string for this attribute
-   */
-  public String getCode() {
-    return PREFIX + code + POSTFIX;
-  }
-
-  /**
    * Escape character used to start an ANSI escape sequence.
    * <p>
    * Value is {@code '\033'} (octal) which equals decimal 27.
    * </p>
    */
   private static final char ESC = '\033';
-
-  /**
-   * Platform-specific line separator.
-   * <p>
-   * Used in {@link #format(String, Ansi...)} to ensure each line is
-   * independently formatted, preventing color bleed across line boundaries.
-   * </p>
-   */
-  private static final String NEWLINE = System.getProperty("line.separator");
 
   /**
    * Every ANSI escape sequence begins with this prefix.
@@ -257,35 +211,76 @@ public enum Ansi {
   /**
    * Shorthand for the ANSI reset sequence.
    * <p>
-   * Equivalent to {@code CLEAR.getCode()}. This is intentionally declared after
-   * the static constants it depends on to ensure correct initialization order.
+   * Equivalent to {@code CLEAR.getCode()}.
    * </p>
    */
   public static final String RESET = PREFIX + CLEAR.code + POSTFIX;
 
   /**
-   * Generates a combined ANSI escape sequence from one or more attributes.
+   * The raw ANSI numeric code for this attribute. Empty for {@link #NONE}.
+   */
+  private final String code;
+
+  /**
+   * Private constructor used only during enum initialization.
+   *
+   * @param ansiCode the raw ANSI code (without prefix or postfix)
+   */
+  private Ansi(String ansiCode) {
+    this.code = ansiCode;
+  }
+
+  /**
+   * Returns the full ANSI escape sequence for this single attribute, ready to
+   * be printed to a terminal.
    * <p>
-   * <strong>Implementation note:</strong> A trailing separator is removed by
-   * string replacement rather than conditional logic inside the loop. This
-   * produces cleaner, more maintainable code at negligible performance cost.
-   * The method is private because the public API is
-   * {@link #format(String, Ansi...)}.
+   * Example: {@code Ansi.RED.getCode()} returns {@code "\u001B[31m"}.
+   * {@link #NONE} returns an empty string.
    * </p>
    *
-   * @param ansi the attributes to combine
-   * @return a complete ANSI escape sequence (e.g. {@code "\u001B[1;31m"})
+   * @return the encoded ANSI string for this attribute, or {@code ""} for
+   *         {@link #NONE}
+   */
+  public String getCode() {
+    if (code.isEmpty()) {
+      return "";
+    }
+    return PREFIX + code + POSTFIX;
+  }
+
+  /**
+   * Generates a combined ANSI escape sequence from one or more attributes.
+   * {@code null} and {@link #NONE} entries are skipped. The method is private
+   * because the public API is {@link #format(String, Ansi...)}.
+   *
+   * @param ansi the attributes to combine, may be {@code null}
+   * @return a complete ANSI escape sequence (e.g. {@code "\u001B[1;31m"}), or
+   *         {@code ""} when no printable codes remain
    */
   private static String generate(Ansi... ansi) {
+    if (ansi == null || ansi.length == 0) {
+      return "";
+    }
     StringBuilder sb = new StringBuilder();
-    sb.append(PREFIX);
+    boolean first = true;
     for (Ansi a : ansi) {
+      // skip missing and NONE so the sequence never contains an empty parameter
+      if (a == null || a.code.isEmpty()) {
+        continue;
+      }
+      if (first) {
+        sb.append(PREFIX);
+        first = false;
+      } else {
+        sb.append(SEPARATOR);
+      }
       sb.append(a.code);
-      sb.append(SEPARATOR);
+    }
+    if (first) {
+      return "";
     }
     sb.append(POSTFIX);
-    // because the sequence must not end with SEPARATOR
-    return sb.toString().replace(SEPARATOR + POSTFIX, POSTFIX);
+    return sb.toString();
   }
 
   /**
@@ -296,10 +291,15 @@ public enum Ansi {
    * is returned to its default state after the text (via {@link #RESET}).
    * </p>
    * <p>
-   * Multi-line strings are handled specially: each line is terminated with a
-   * {@code RESET} and the formatting is re-applied on the next line. This
-   * prevents background colors from "spilling" into empty areas of the
-   * terminal.
+   * Multi-line strings are handled specially: each {@code \r\n}, {@code \n}, or
+   * {@code \r} is preceded by {@code RESET} and the formatting is re-applied
+   * after the break. The original break characters are preserved. This prevents
+   * background colors from "spilling" into empty areas of the terminal.
+   * </p>
+   * <p>
+   * A {@code null} string is treated as empty. {@code null} format arrays,
+   * empty format arrays, and arrays that contain only {@code null} or
+   * {@link #NONE} leave the text unchanged.
    * </p>
    *
    * <h4>Example</h4>
@@ -307,20 +307,41 @@ public enum Ansi {
    * System.out.println(Ansi.format("Hello World", Ansi.BOLD, Ansi.RED));
    * }</pre>
    *
-   * @param string  the text to format (may contain newlines)
+   * @param string  the text to format (may contain CR/LF line breaks), or
+   *                {@code null}
    * @param formats zero or more {@link Ansi} attributes to apply
    * @return the fully formatted string with proper reset codes
    */
   public static String format(String string, Ansi... formats) {
-    StringBuilder sb = new StringBuilder();
+    if (string == null) {
+      string = "";
+    }
     String ansiCode = generate(formats);
+    if (ansiCode.isEmpty()) {
+      return string;
+    }
+    StringBuilder sb = new StringBuilder();
     sb.append(ansiCode);
-
-    // Each line needs to end the current format (RESET) and start it on the next line.
-    // This avoids spilling, i.e. a long line without text but formatted background.
-    sb.append(string.replace(NEWLINE, RESET + NEWLINE + ansiCode));
+    int i = 0;
+    while (i < string.length()) {
+      char ch = string.charAt(i);
+      if (ch == '\r' || ch == '\n') {
+        // close the current line before the break so padding cannot inherit color
+        sb.append(RESET);
+        if (ch == '\r' && i + 1 < string.length() && string.charAt(i + 1) == '\n') {
+          sb.append('\r').append('\n');
+          i += 2;
+        } else {
+          sb.append(ch);
+          i++;
+        }
+        sb.append(ansiCode);
+      } else {
+        sb.append(ch);
+        i++;
+      }
+    }
     sb.append(RESET);
-
     return sb.toString();
   }
 }
