@@ -1,6 +1,6 @@
 # Developer guide — lib-ascii-table
 
-How to print ASCII tables with this library: the mutable `Table`, the one-shot `TablePrinter` helpers, columns, width, overflow, borders, Unicode, and ANSI color.
+How to print ASCII tables with this library: the mutable `Table`, the one-shot `TablePrinter` helpers, columns, width, overflow, borders and data separators, Unicode, and ANSI color.
 
 If you only need coordinates and a first print, start at the [README](../README.md). Agents: start at [AGENTS.md](../AGENTS.md).
 
@@ -322,39 +322,230 @@ try (OutputStream fos = Files.newOutputStream(Paths.get("table.txt"))) {
 }
 ```
 
-## Borders
+## Format a table
 
-Pass a `Character[]` of length 29. Default is `TablePrinter.BASIC_ASCII`.
+The printed look is a border style: a `Character[]` of length 29. Default is `TablePrinter.BASIC_ASCII`, a full `+ - |` grid with a rule between every data row.
+
+The examples below use this table:
+
+```java
+Table table = Table.create();
+table.addColumn("Name");
+table.addColumn("Mass");
+table.addRow("Earth", "1.00");
+table.addRow("Mars", "0.11");
+```
+
+Default print:
+
+```
++-------+------+
+| Name  | Mass |
++-------+------+
+| Earth | 1.00 |
++-------+------+
+|  Mars | 0.11 |
++-------+------+
+```
+
+### Set a border
+
+Pass a built-in constant, or a custom 29-slot array, on whichever printer you use:
+
+```java
+table.border(TablePrinter.FANCY_ASCII);
+
+TablePrinter.getTable(TablePrinter.FANCY_ASCII, headers, null, data);
+
+TablePrinter.builder()
+        .border(TablePrinter.FANCY_ASCII)
+        .data(planets, columns)
+        .asString();
+
+planets.stream()
+        .collect(TableCollector.toTable(TablePrinter.FANCY_ASCII, columns));
+```
+
+`maxWidth` and `fixedWidth` include borders. The counted border width is the header row: left edge, right edge, and the `|` between columns. Dropping those header pieces leaves more of the budget for cell text.
+
+### Built-in styles
 
 | Constant | Look |
 |---|---|
-| `BASIC_ASCII` | Full `+ - \|` grid |
+| `BASIC_ASCII` | Full `+ - \|` grid, rules between data rows |
+| `BASIC_ASCII_NO_DATA_SEPARATORS` | Full outside border, header rule, no rules between data rows |
 | `BASIC_ASCII_NO_OUTSIDE_BORDER` | Inner grid only |
-| `BASIC_ASCII_NO_DATA_SEPARATORS` | Header rule, no rules between data rows |
-| `BASIC_ASCII_NO_DATA_SEPARATORS_NO_OUTSIDE_BORDER` | Inner header rule only |
-| `NO_BORDERS` | Spaces, no rules |
+| `BASIC_ASCII_NO_DATA_SEPARATORS_NO_OUTSIDE_BORDER` | Column bars and a header rule |
+| `NO_BORDERS` | Cell padding only |
 | `FANCY_ASCII` | Unicode box drawing |
 | `RE_STRUCTURED_TEXT` | `=` under the header |
 
-`FANCY_ASCII` prints:
+### Remove the rules between data rows
+
+`BASIC_ASCII_NO_DATA_SEPARATORS` keeps the outside border and the header rule. Data rows sit together.
+
+```java
+table.border(TablePrinter.BASIC_ASCII_NO_DATA_SEPARATORS);
+System.out.println(table);
+```
+
+```
++-------+------+
+| Name  | Mass |
++-------+------+
+| Earth | 1.00 |
+|  Mars | 0.11 |
++-------+------+
+```
+
+### Remove the outside border
+
+`BASIC_ASCII_NO_OUTSIDE_BORDER` keeps the inner `|` bars and the `-+-` rules. Cell padding stays, so a row with no right border still ends with a space.
+
+```java
+table.border(TablePrinter.BASIC_ASCII_NO_OUTSIDE_BORDER);
+System.out.println(table);
+```
+
+```
+ Name  | Mass 
+-------+------
+ Earth | 1.00 
+-------+------
+  Mars | 0.11 
+```
+
+### Remove data separators and the outside border
+
+```java
+table.border(TablePrinter.BASIC_ASCII_NO_DATA_SEPARATORS_NO_OUTSIDE_BORDER);
+System.out.println(table);
+```
+
+```
+ Name  | Mass 
+-------+------
+ Earth | 1.00 
+  Mars | 0.11 
+```
+
+### Remove every border
+
+`NO_BORDERS` is 29 `null` slots. Columns stay aligned by padding.
+
+```java
+table.border(TablePrinter.NO_BORDERS);
+System.out.println(table);
+```
+
+```
+ Name   Mass 
+ Earth  1.00 
+  Mars  0.11 
+```
+
+### Fancy borders and reStructuredText
+
+```java
+table.border(TablePrinter.FANCY_ASCII);
+```
+
+```
+╔═══════╤══════╗
+║ Name  │ Mass ║
+╠═══════╪══════╣
+║ Earth │ 1.00 ║
+╟───────┼──────╢
+║  Mars │ 0.11 ║
+╚═══════╧══════╝
+```
+
+```java
+table.border(TablePrinter.RE_STRUCTURED_TEXT);
+```
+
+```
++-------+------+
+| Name  | Mass |
++=======+======+
+| Earth | 1.00 |
++-------+------+
+|  Mars | 0.11 |
++-------+------+
+```
+
+The earlier classic planet table with `FANCY_ASCII` and a footer prints:
 
 ```
 ╔═══╤═════════╤══════════╤══════╤═════════════════════════════════╗
-║   │  Name   │ Diameter │ Mass │ Atmosphere                      ║
+║   │ Name    │ Diameter │ Mass │ Atmosphere                      ║
 ╠═══╪═════════╪══════════╪══════╪═════════════════════════════════╣
-║ 1 │ Mercury │  0.382   │ 0.06 │             minimal             ║
+║ 1 │ Mercury │    0.382 │ 0.06 │                         minimal ║
 ╟───┼─────────┼──────────┼──────┼─────────────────────────────────╢
-║ 2 │   Venus │  0.949   │ 0.82 │    Carbon dioxide, Nitrogen     ║
+║ 2 │   Venus │    0.949 │ 0.82 │        Carbon dioxide, Nitrogen ║
 ╟───┼─────────┼──────────┼──────┼─────────────────────────────────╢
-║ 3 │   Earth │  1.000   │ 1.00 │     Nitrogen, Oxygen, Argon     ║
+║ 3 │   Earth │    1.000 │ 1.00 │         Nitrogen, Oxygen, Argon ║
 ╟───┼─────────┼──────────┼──────┼─────────────────────────────────╢
-║ 4 │    Mars │  0.532   │ 0.11 │ Carbon dioxide, Nitrogen, Argon ║
+║ 4 │    Mars │    0.532 │ 0.11 │ Carbon dioxide, Nitrogen, Argon ║
 ╠═══╪═════════╪══════════╪══════╪═════════════════════════════════╣
-║   │ Average │  0.716   │ 0.50 │                                 ║
+║   │ Average │ 0.716    │ 0.50 │                                 ║
 ╚═══╧═════════╧══════════╧══════╧═════════════════════════════════╝
 ```
 
-A `null` entry omits that piece of the border. To see which index draws which piece:
+### Add or remove one piece
+
+Clone a built-in style before editing it. The constants are live arrays.
+
+A `null` slot omits that character. A rule is skipped entirely when its repeating middle character is `null`. A space keeps the slot occupied.
+
+Data separators are slots 14–17 (`O`–`R`): left, horizontal, join, right. Set those four to `null` to drop the rules between data rows:
+
+```java
+Character[] border = TablePrinter.BASIC_ASCII.clone();
+border[14] = null; // data-rule left
+border[15] = null; // data-rule horizontal
+border[16] = null; // data-rule join
+border[17] = null; // data-rule right
+table.border(border);
+```
+
+That prints the same table as `BASIC_ASCII_NO_DATA_SEPARATORS`. Put the characters back to restore the rules:
+
+```java
+border[14] = '+';
+border[15] = '-';
+border[16] = '+';
+border[17] = '+';
+table.border(border);
+```
+
+Column separators are the vertical bars: slot 5 on the header, slot 12 on data rows, slot 23 on the footer. The `+` joins on the rules are separate slots: 2, 9, 16, and 27. Null the bars and the joins to keep a plain outside box:
+
+```java
+Character[] border = TablePrinter.BASIC_ASCII.clone();
+border[2] = null;  // top join
+border[5] = null;  // header separator
+border[9] = null;  // header-rule join
+border[12] = null; // data separator
+border[16] = null; // data-rule join
+border[23] = null; // footer separator
+border[27] = null; // bottom join
+table.border(border);
+```
+
+```
++-------------+
+| Name   Mass |
++-------------+
+| Earth  1.00 |
++-------------+
+|  Mars  0.11 |
++-------------+
+```
+
+Leave the join slots set and the rules still print `+` at each former column boundary.
+
+To see which index draws which piece, print a table whose border is the alphabet:
 
 ```java
 Character[] borderStyles = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123".chars()
@@ -362,7 +553,7 @@ Character[] borderStyles = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123".chars()
         .toArray(Character[]::new);
 ```
 
-A custom style starts from 29 slots:
+The 29 slots, in order:
 
 ```java
 public static final Character[] CUSTOM = {
@@ -398,7 +589,17 @@ public static final Character[] CUSTOM = {
 };
 ```
 
-A border array whose length is not 29 throws `IllegalArgumentException`.
+A border array whose length is not 29 throws `IllegalArgumentException`. `border(null)` throws `NullPointerException`.
+
+### Line separator
+
+`lineSeparator(String)` sets the string between printed rows. Default is `System.lineSeparator()`. Use `"\r\n"` when the table is written for a system that expects CRLF:
+
+```java
+table.lineSeparator("\r\n");
+```
+
+The builder takes the same setting: `TablePrinter.builder().lineSeparator("\r\n")`.
 
 ## Unicode, ANSI, and display width
 
