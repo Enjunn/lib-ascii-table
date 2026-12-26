@@ -60,6 +60,38 @@ System.out.println(table);
 
 `maxWidth` and `fixedWidth` include borders. Icons and ANSI color stay aligned because width is measured in display columns.
 
+## Unicode and ANSI
+
+Put `Unicode` icons and `Ansi.format(...)` text in the cells. ANSI sequences have zero display width. House icons such as `Unicode.CHECK` count as one column.
+
+```java
+import net.enjun.ewer.lib.asciitable.Ansi;
+import net.enjun.ewer.lib.asciitable.Table;
+import net.enjun.ewer.lib.asciitable.Unicode;
+
+Table table = Table.create();
+table.addColumn("Flag");
+table.addColumn("Name");
+table.addColumn("Status");
+table.addRow(String.valueOf(Unicode.CHECK), "Earth", Ansi.format("OK", Ansi.GREEN));
+table.addRow(String.valueOf(Unicode.WARNING), "Mars", Ansi.format("HOLD", Ansi.YELLOW));
+table.addRow(String.valueOf(Unicode.STOP), "Venus", Ansi.format("DOWN", Ansi.RED));
+System.out.println(table);
+```
+
+The console prints the aligned ASCII table with ANSI color. This page shows the same layout with HTML color:
+
+<table>
+  <thead>
+    <tr><th>Flag</th><th>Name</th><th>Status</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>✓</td><td>Earth</td><td><span style="color:#22863a">OK</span></td></tr>
+    <tr><td>⚠</td><td>Mars</td><td><span style="color:#b08800">HOLD</span></td></tr>
+    <tr><td>■</td><td>Venus</td><td><span style="color:#cb2431">DOWN</span></td></tr>
+  </tbody>
+</table>
+
 Collections, streams, alignments, overflow, footers, and border styles are in the [developer guide](docs/developer-guide.md).
 
 ## License
