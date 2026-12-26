@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-public class AsciiTable {
+public class TablePrinter {
 
   private static final int PADDING = 1;
 
@@ -537,8 +537,8 @@ public class AsciiTable {
     return builder().data(rawColumns, data).border(border).asString();
   }
 
-  public static AsciiTableBuilder builder() {
-    return new AsciiTableBuilder();
+  public static TableBuilder builder() {
+    return new TableBuilder();
   }
 
   /** Create an empty mutable table. */

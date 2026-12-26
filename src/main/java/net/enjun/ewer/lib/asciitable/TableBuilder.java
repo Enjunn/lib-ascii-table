@@ -10,10 +10,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
-public class AsciiTableBuilder {
+public class TableBuilder {
 
     private String lineSeparator = System.lineSeparator();
-    private Character[] border = AsciiTable.BASIC_ASCII;
+    private Character[] border = TablePrinter.BASIC_ASCII;
     private Styler styler;
     private String[] header;
     private String[] footer;
@@ -22,51 +22,51 @@ public class AsciiTableBuilder {
     private Integer maxTableWidth;
 
     /** Set the line separator to use between table rows. Default is {@link System#lineSeparator()}. */
-    public AsciiTableBuilder lineSeparator(String lineSeparator) {
+    public TableBuilder lineSeparator(String lineSeparator) {
         this.lineSeparator = Objects.requireNonNull(lineSeparator, "line separator cannot be null");
         return this;
     }
 
-    /** Set the table border style. Default is {@link AsciiTable#BASIC_ASCII}. */
-    public AsciiTableBuilder border(Character[] border) {
+    /** Set the table border style. Default is {@link TablePrinter#BASIC_ASCII}. */
+    public TableBuilder border(Character[] border) {
         this.border = Objects.requireNonNull(border, "border cannot be null");
         return this;
     }
 
     /** Set the table styler, default is noop */
-    public AsciiTableBuilder styler(Styler styler) {
+    public TableBuilder styler(Styler styler) {
         this.styler = Objects.requireNonNull(styler, "styler cannot be null");
         return this;
     }
 
     /**
      * Set the table header cells, cannot be combined with setting column in
-     * {@link AsciiTableBuilder#data(Collection, List)} or {@link AsciiTableBuilder#data(Column[], Object[][])} */
-    public AsciiTableBuilder header(String... header) {
+     * {@link TableBuilder#data(Collection, List)} or {@link TableBuilder#data(Column[], Object[][])} */
+    public TableBuilder header(String... header) {
         this.header = header;
         return this;
     }
 
     /**
      * Set the table footer cells, cannot be combined with setting column in
-     * {@link AsciiTableBuilder#data(Collection, List)} or {@link AsciiTableBuilder#data(Column[], Object[][])} */
-    public AsciiTableBuilder footer(String... footer) {
+     * {@link TableBuilder#data(Collection, List)} or {@link TableBuilder#data(Column[], Object[][])} */
+    public TableBuilder footer(String... footer) {
         this.footer = footer;
         return this;
     }
 
-    public AsciiTableBuilder data(Object[][] data) {
+    public TableBuilder data(Object[][] data) {
         this.data = data;
         return this;
     }
 
-    public AsciiTableBuilder data(Column[] columns, Object[][] data) {
+    public TableBuilder data(Column[] columns, Object[][] data) {
         this.columns = columns;
         this.data = data;
         return this;
     }
 
-    public <T> AsciiTableBuilder data(Collection<T> objects, List<ColumnData<T>> columns) {
+    public <T> TableBuilder data(Collection<T> objects, List<ColumnData<T>> columns) {
         Column[] rawColumns = columns.toArray(new Column[0]);
 
         String[][] data = new String[objects.size()][];
@@ -83,7 +83,7 @@ public class AsciiTableBuilder {
 
 
     /** Set the maximum width for the entire table (including borders). */
-    public AsciiTableBuilder maxTableWidth(int maxTableWidth) {
+    public TableBuilder maxTableWidth(int maxTableWidth) {
         this.maxTableWidth = maxTableWidth;
         return this;
     }
@@ -115,7 +115,7 @@ public class AsciiTableBuilder {
 
         try {
             OutputStreamWriter osw = new OutputStreamWriter(os);
-            AsciiTable.writeTable(osw, lineSeparator, border, columns, data, styler, maxTableWidth);
+            TablePrinter.writeTable(osw, lineSeparator, border, columns, data, styler, maxTableWidth);
             osw.flush();
         } catch (IOException e) {
             throw new UncheckedIOException(e);

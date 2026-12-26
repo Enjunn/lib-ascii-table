@@ -1,6 +1,6 @@
 package net.enjun.ewer.lib.asciitable;
 
-import net.enjun.ewer.lib.asciitable.AsciiTable;
+import net.enjun.ewer.lib.asciitable.TablePrinter;
 import net.enjun.ewer.lib.asciitable.Ansi;
 import net.enjun.ewer.lib.asciitable.Table;
 import net.enjun.ewer.lib.asciitable.Unicode;
@@ -36,7 +36,7 @@ public class TableDemo {
             {"2", "Venus", "0.949", "0.82", "Carbon dioxide, Nitrogen"},
             {"3", "Earth", "1.000", "1.00", "Nitrogen, Oxygen, Argon"},
             {"4", "Mars", "0.532", "0.11", "Carbon dioxide, Nitrogen, Argon"}};
-    System.out.println(AsciiTable.getTable(headers, data));
+    System.out.println(TablePrinter.getTable(headers, data));
   }
 
   private static void printMutableTable() {
@@ -130,7 +130,7 @@ public class TableDemo {
 
   private static void printFancyBorder() {
     heading("Fancy border");
-    Table table = Table.create().border(AsciiTable.FANCY_ASCII);
+    Table table = Table.create().border(TablePrinter.FANCY_ASCII);
     table.addColumn("Name");
     table.addColumn("Mass").format("%.2f");
     table.addRow("Earth", 1.0);

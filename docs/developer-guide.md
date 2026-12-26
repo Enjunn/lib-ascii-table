@@ -1,6 +1,6 @@
 # Developer guide — lib-ascii-table
 
-How to print ASCII tables with this library: the mutable `Table`, the one-shot `AsciiTable` helpers, columns, width, overflow, borders, Unicode, and ANSI color.
+How to print ASCII tables with this library: the mutable `Table`, the one-shot `TablePrinter` helpers, columns, width, overflow, borders, Unicode, and ANSI color.
 
 If you only need coordinates and a first print, start at the [README](../README.md). Agents: start at [AGENTS.md](../AGENTS.md).
 
@@ -12,26 +12,26 @@ This jar is a dependency-free fork of [freva/ascii-table](https://github.com/fre
 
 ## Maven
 
-Coordinates: `enjun.ewer.lib:ascii-table:2.0.0`. Language: JDK 21. Parent: `enjun.pom:enjun-lib:1.0.0`. Runtime dependencies: none. Tests: JUnit 4.13.2 from the parent.
+Coordinates: `enjun.ewer.lib:ascii-table:1.0.0`. Language: JDK 21. Parent: `enjun.pom:enjun-lib:1.0.0`. Runtime dependencies: none. Tests: JUnit 4.13.2 from the parent.
 
 ```xml
 <dependency>
   <groupId>enjun.ewer.lib</groupId>
   <artifactId>ascii-table</artifactId>
-  <version>2.0.0</version>
+  <version>1.0.0</version>
 </dependency>
 ```
 
 ```text
-compile 'enjun.ewer.lib:ascii-table:2.0.0'
+compile 'enjun.ewer.lib:ascii-table:1.0.0'
 ```
 
 Project path: `~/Workspace/lib/oss/lib-ascii-table`.
 
 ```java
 import net.enjun.ewer.lib.asciitable.Ansi;
-import net.enjun.ewer.lib.asciitable.AsciiTable;
-import net.enjun.ewer.lib.asciitable.AsciiTableCollector;
+import net.enjun.ewer.lib.asciitable.TablePrinter;
+import net.enjun.ewer.lib.asciitable.TableCollector;
 import net.enjun.ewer.lib.asciitable.Column;
 import net.enjun.ewer.lib.asciitable.ColumnData;
 import net.enjun.ewer.lib.asciitable.DisplayWidth;
@@ -46,9 +46,9 @@ import net.enjun.ewer.lib.asciitable.Unicode;
 
 | Need | Use |
 |---|---|
-| Build, edit, then print | `Table.create()` or `AsciiTable.table()` |
-| Print a finished array or collection once | `AsciiTable.getTable(...)` or `AsciiTable.builder()` |
-| Collect a stream into a table string | `AsciiTableCollector.toAsciiTable(...)` |
+| Build, edit, then print | `Table.create()` or `TablePrinter.table()` |
+| Print a finished array or collection once | `TablePrinter.getTable(...)` or `TablePrinter.builder()` |
+| Collect a stream into a table string | `TableCollector.toTable(...)` |
 
 `Table` is the mutable path. Column names are headers and map keys. Rows can be added, cells updated, columns and rows removed.
 
@@ -84,7 +84,7 @@ table.removeColumn("Status");
 System.out.println(table);
 ```
 
-`Table.create()` and `AsciiTable.table()` both return an empty table. `toString()` renders the table.
+`Table.create()` and `TablePrinter.table()` both return an empty table. `toString()` renders the table.
 
 ### Columns
 
@@ -136,7 +136,7 @@ When a `Table` column is squeezed, the default overflow is a trailing `…`.
 
 | Call | Default |
 |---|---|
-| `border(Character[])` | `AsciiTable.BASIC_ASCII` |
+| `border(Character[])` | `TablePrinter.BASIC_ASCII` |
 | `lineSeparator(String)` | `System.lineSeparator()` |
 | `styler(Styler)` | none |
 | `ambiguousWide(boolean)` | `false` (East Asian Ambiguous characters count as one column) |
@@ -147,7 +147,7 @@ An empty table (no columns) writes nothing.
 ## Classic one-shot tables
 
 ```java
-import net.enjun.ewer.lib.asciitable.AsciiTable;
+import net.enjun.ewer.lib.asciitable.TablePrinter;
 
 String[] headers = {"", "Name", "Diameter", "Mass", "Atmosphere"};
 String[][] data = {
@@ -156,7 +156,7 @@ String[][] data = {
         {"3", "Earth", "1.000", "1.00", "Nitrogen, Oxygen, Argon"},
         {"4", "Mars", "0.532", "0.11", "Carbon dioxide, Nitrogen, Argon"}};
 
-System.out.println(AsciiTable.getTable(headers, data));
+System.out.println(TablePrinter.getTable(headers, data));
 ```
 
 Prints:
@@ -192,7 +192,7 @@ Other `getTable` overloads:
 ```java
 import java.util.Arrays;
 import java.util.List;
-import net.enjun.ewer.lib.asciitable.AsciiTable;
+import net.enjun.ewer.lib.asciitable.TablePrinter;
 import net.enjun.ewer.lib.asciitable.Column;
 
 List<Planet> planets = Arrays.asList(
@@ -201,7 +201,7 @@ List<Planet> planets = Arrays.asList(
         new Planet(3, "Earth", 1.0, 1.0, "Nitrogen, Oxygen, Argon"),
         new Planet(4, "Mars", 0.532, 0.11, "Carbon dioxide, Nitrogen, Argon"));
 
-System.out.println(AsciiTable.getTable(planets, Arrays.asList(
+System.out.println(TablePrinter.getTable(planets, Arrays.asList(
         new Column().with(planet -> Integer.toString(planet.num)),
         new Column().header("Name").with(planet -> planet.name),
         new Column().header("Diameter").with(planet -> String.format("%.03f", planet.diameter)),
@@ -213,14 +213,14 @@ If the column also has `format(...)`, `ColumnData` applies that pattern to the g
 
 ## Streams
 
-`AsciiTableCollector` maps each element to a row as it arrives. The stream does not have to be collected into a `List` first. Row order follows encounter order, so an ordered parallel stream prints the same table as a sequential one.
+`TableCollector` maps each element to a row as it arrives. The stream does not have to be collected into a `List` first. Row order follows encounter order, so an ordered parallel stream prints the same table as a sequential one.
 
 ```java
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.stream.Stream;
-import net.enjun.ewer.lib.asciitable.AsciiTable;
-import net.enjun.ewer.lib.asciitable.AsciiTableCollector;
+import net.enjun.ewer.lib.asciitable.TablePrinter;
+import net.enjun.ewer.lib.asciitable.TableCollector;
 import net.enjun.ewer.lib.asciitable.Column;
 import net.enjun.ewer.lib.asciitable.HorizontalAlign;
 
@@ -228,7 +228,7 @@ try (Stream<String> lines = Files.lines(Paths.get("planets.csv"))) {
     String table = lines
             .skip(1)
             .map(line -> parsePlanet(line))
-            .collect(AsciiTableCollector.toAsciiTable(
+            .collect(TableCollector.toTable(
                     new Column().with(planet -> Integer.toString(planet.num)),
                     new Column().header("Name").with(planet -> planet.name),
                     new Column().header("Diameter").dataAlign(HorizontalAlign.RIGHT)
@@ -241,7 +241,7 @@ Columns may also be passed as a `List<ColumnData<T>>`. Either form accepts a bor
 
 ```java
 String table = planets.stream()
-        .collect(AsciiTableCollector.toAsciiTable(AsciiTable.FANCY_ASCII, columns));
+        .collect(TableCollector.toTable(TablePrinter.FANCY_ASCII, columns));
 ```
 
 ## Column settings
@@ -289,7 +289,7 @@ Existing line breaks in a cell are preserved. You can wrap text yourself before 
 ### Max table width on the builder
 
 ```java
-System.out.println(AsciiTable.builder()
+System.out.println(TablePrinter.builder()
         .data(planets, Arrays.asList(
                 new Column().with(planet -> Integer.toString(planet.num)),
                 new Column().minWidth(10).with(planet -> planet.name),
@@ -304,18 +304,18 @@ System.out.println(AsciiTable.builder()
 
 ## Builder
 
-`AsciiTable.builder()` sets the line separator, border, styler, header, footer, data, and max table width, then `asString()` or `writeTo(OutputStream)`. The caller closes the stream. `header`/`footer` cannot be combined with `Column[]`. Data must be set.
+`TablePrinter.builder()` sets the line separator, border, styler, header, footer, data, and max table width, then `asString()` or `writeTo(OutputStream)`. The caller closes the stream. `header`/`footer` cannot be combined with `Column[]`. Data must be set.
 
 ```java
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.io.OutputStream;
-import net.enjun.ewer.lib.asciitable.AsciiTable;
+import net.enjun.ewer.lib.asciitable.TablePrinter;
 
 try (OutputStream fos = Files.newOutputStream(Paths.get("table.txt"))) {
-    AsciiTable.builder()
+    TablePrinter.builder()
             .lineSeparator("\r\n")
-            .border(AsciiTable.BASIC_ASCII_NO_OUTSIDE_BORDER)
+            .border(TablePrinter.BASIC_ASCII_NO_OUTSIDE_BORDER)
             .data(planets, columns)
             .writeTo(fos);
 }
@@ -323,7 +323,7 @@ try (OutputStream fos = Files.newOutputStream(Paths.get("table.txt"))) {
 
 ## Borders
 
-Pass a `Character[]` of length 29. Default is `AsciiTable.BASIC_ASCII`.
+Pass a `Character[]` of length 29. Default is `TablePrinter.BASIC_ASCII`.
 
 | Constant | Look |
 |---|---|
@@ -425,7 +425,7 @@ table.addRow(String.valueOf(Unicode.WARNING), "Mars", Ansi.format("HOLD", Ansi.Y
 `Styler` runs after wrapping and justification. Use it to add zero-width characters such as ANSI codes. Adding or removing visible characters misaligns the table.
 
 ```java
-AsciiTable.builder()
+TablePrinter.builder()
         .data(data)
         .styler(new Styler() {
             @Override
@@ -453,7 +453,7 @@ ANSI already present in the cell text is measured correctly without a `Styler`. 
 A footer is a special last row: repeated headers on a long table, or a total.
 
 ```java
-System.out.println(AsciiTable.getTable(planets, Arrays.asList(
+System.out.println(TablePrinter.getTable(planets, Arrays.asList(
         new Column().with(planet -> Integer.toString(planet.num)),
         new Column().header("Name").footer("Average").with(planet -> planet.name),
         new Column().header("Diameter")
@@ -471,7 +471,7 @@ The mutable `Table` API prints columns and data rows. Use the classic builder wh
 
 ## Tests and demo
 
-JUnit 4 tests live under `src/test/java/net/enjun/ewer/lib/asciitable/`: `AsciiTableTest`, `AsciiTableBuilderTest`, `AsciiTableCollectorTest`, `LineUtilsTest`, `TableTest`, and `DisplayWidthTest`.
+JUnit 4 tests live under `src/test/java/net/enjun/ewer/lib/asciitable/`: `TablePrinterTest`, `TableBuilderTest`, `TableCollectorTest`, `LineUtilsTest`, `TableTest`, and `DisplayWidthTest`.
 
 `TableDemo` in that same test tree prints a console gallery: classic arrays, mutable tables, forgiving rows, map rows, format fallback, Unicode and ANSI, `maxWidth` with `noTruncate()`, `fixedWidth`, edits, and a fancy border.
 

@@ -1,7 +1,7 @@
 package net.enjun.ewer.lib.asciitable;
 
 import net.enjun.ewer.lib.asciitable.Column;
-import net.enjun.ewer.lib.asciitable.AsciiTable;
+import net.enjun.ewer.lib.asciitable.TablePrinter;
 import net.enjun.ewer.lib.asciitable.Styler;
 import net.enjun.ewer.lib.asciitable.HorizontalAlign;
 import net.enjun.ewer.lib.asciitable.OverflowBehaviour;
@@ -23,7 +23,7 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
-public class AsciiTableTest {
+public class TablePrinterTest {
     private static final List<Planet> planets = Arrays.asList(
             new Planet(1, "Mercury", 0.382, 0.06, "minimal"),
             new Planet(2, "Venus", 0.949, 0.82, "Carbon dioxide, Nitrogen"),
@@ -48,8 +48,8 @@ public class AsciiTableTest {
                 {"3", "Earth", "1.000", "1.00", "Nitrogen, Oxygen, Argon"},
                 {"4", "Mars", "0.532", "0.11", "Carbon dioxide, Nitrogen, Argon"}};
 
-        String actualArray = AsciiTable.getTable(data);
-        String actualObjects = AsciiTable.getTable(planets, Arrays.asList(
+        String actualArray = TablePrinter.getTable(data);
+        String actualObjects = TablePrinter.getTable(planets, Arrays.asList(
                 new Column().with(planet -> Integer.toString(planet.num)),
                 new Column().with(planet -> planet.name),
                 new Column().with(planet -> String.format(Locale.US, "%.03f", planet.diameter)),
@@ -78,8 +78,8 @@ public class AsciiTableTest {
                 {"3", "Earth", "1.000", "1.00", "Nitrogen, Oxygen, Argon"},
                 {"4", "Mars", "0.532", "0.11", "Carbon dioxide, Nitrogen, Argon"}};
 
-        String actualArray = AsciiTable.getTable(headers, null, data);
-        String actualObjects = AsciiTable.getTable(planets, Arrays.asList(
+        String actualArray = TablePrinter.getTable(headers, null, data);
+        String actualObjects = TablePrinter.getTable(planets, Arrays.asList(
                 new Column().with(planet -> Integer.toString(planet.num)),
                 new Column().header("Name").with(planet -> planet.name),
                 new Column().header("Diameter").with(planet -> String.format(Locale.US, "%.03f", planet.diameter)),
@@ -110,8 +110,8 @@ public class AsciiTableTest {
                 {"3", "Earth", "1.000", "1.00", "Nitrogen, Oxygen, Argon"},
                 {"4", "Mars", "0.532", "0.11", "Carbon dioxide, Nitrogen, Argon"}};
 
-        String actualArray = AsciiTable.getTable(headers, headers, data);
-        String actualObjects = AsciiTable.getTable(planets, Arrays.asList(
+        String actualArray = TablePrinter.getTable(headers, headers, data);
+        String actualObjects = TablePrinter.getTable(planets, Arrays.asList(
                 new Column().with(planet -> Integer.toString(planet.num)),
                 new Column().header("Name").footer("Name").with(planet -> planet.name),
                 new Column().header("Diameter").footer("Diameter").with(planet -> String.format(Locale.US, "%.03f", planet.diameter)),
@@ -138,7 +138,7 @@ public class AsciiTableTest {
 
     @Test
     public void tableDefaultNoOutsideBorder() {
-        String actual = AsciiTable.getTable(AsciiTable.BASIC_ASCII_NO_OUTSIDE_BORDER, planets, Arrays.asList(
+        String actual = TablePrinter.getTable(TablePrinter.BASIC_ASCII_NO_OUTSIDE_BORDER, planets, Arrays.asList(
                 new Column().with(planet -> Integer.toString(planet.num)),
                 new Column().header("Name").footer("Average").with(planet -> planet.name),
                 new Column().header("Diameter")
@@ -166,7 +166,7 @@ public class AsciiTableTest {
 
     @Test
     public void testTableDefaultNoDataSeparators() {
-        String actual = AsciiTable.getTable(AsciiTable.BASIC_ASCII_NO_DATA_SEPARATORS, planets, Arrays.asList(
+        String actual = TablePrinter.getTable(TablePrinter.BASIC_ASCII_NO_DATA_SEPARATORS, planets, Arrays.asList(
                 new Column().with(planet -> Integer.toString(planet.num)),
                 new Column().header("Name").footer("Average").with(planet -> planet.name),
                 new Column().header("Diameter")
@@ -193,7 +193,7 @@ public class AsciiTableTest {
 
     @Test
     public void tableDefaultNoDataSeparatorsNoOutsideBorders() {
-        String actual = AsciiTable.getTable(AsciiTable.BASIC_ASCII_NO_DATA_SEPARATORS_NO_OUTSIDE_BORDER, planets, Arrays.asList(
+        String actual = TablePrinter.getTable(TablePrinter.BASIC_ASCII_NO_DATA_SEPARATORS_NO_OUTSIDE_BORDER, planets, Arrays.asList(
                 new Column().with(planet -> Integer.toString(planet.num)),
                 new Column().header("Name").footer("Average").with(planet -> planet.name),
                 new Column().header("Diameter")
@@ -218,7 +218,7 @@ public class AsciiTableTest {
 
     @Test
     public void tableDefaultNoBorders() {
-        String actual = AsciiTable.getTable(AsciiTable.NO_BORDERS, planets, Arrays.asList(
+        String actual = TablePrinter.getTable(TablePrinter.NO_BORDERS, planets, Arrays.asList(
                 new Column().with(planet -> Integer.toString(planet.num)),
                 new Column().header("Name").footer("Average").with(planet -> planet.name),
                 new Column().header("Diameter")
@@ -241,7 +241,7 @@ public class AsciiTableTest {
 
     @Test
     public void tableDefaultFancyBorders() {
-        String actual = AsciiTable.getTable(AsciiTable.FANCY_ASCII, planets, Arrays.asList(
+        String actual = TablePrinter.getTable(TablePrinter.FANCY_ASCII, planets, Arrays.asList(
                 new Column().with(planet -> Integer.toString(planet.num)),
                 new Column().header("Name").footer("Average").with(planet -> planet.name),
                 new Column().header("Diameter")
@@ -271,7 +271,7 @@ public class AsciiTableTest {
 
     @Test
     public void tableWithAlignments() {
-        String actual = AsciiTable.getTable(planets, Arrays.asList(
+        String actual = TablePrinter.getTable(planets, Arrays.asList(
                 new Column().with(planet -> Integer.toString(planet.num)),
                 new Column().header("Name").footer("Average").headerAlign(CENTER).dataAlign(RIGHT).with(planet -> planet.name),
                 new Column().header("Diameter").headerAlign(RIGHT).dataAlign(CENTER).footerAlign(CENTER)
@@ -301,7 +301,7 @@ public class AsciiTableTest {
 
     @Test
     public void tableWithMinMaxWidth() {
-        String actual = AsciiTable.getTable(planets, Arrays.asList(
+        String actual = TablePrinter.getTable(planets, Arrays.asList(
                 new Column().minWidth(4).with(planet -> Integer.toString(planet.num)),
                 new Column().header("Name").minWidth(2).with(planet -> planet.name),
                 new Column().header("Diameter").with(planet -> String.format(Locale.US, "%.03f", planet.diameter)),
@@ -467,7 +467,7 @@ public class AsciiTableTest {
         String[][] data = {{"11", "12", "13", "14"}, {"21", "22"}};
         BiConsumer<Boolean[], String[]> asserter = (visibleColumns, expectedRows) -> {
             Column[] columns = Arrays.stream(visibleColumns).map(visible -> new Column().visible(visible)).toArray(Column[]::new);
-            assertEquals(String.join(System.lineSeparator(), expectedRows), AsciiTable.getTable(AsciiTable.NO_BORDERS, columns, data));
+            assertEquals(String.join(System.lineSeparator(), expectedRows), TablePrinter.getTable(TablePrinter.NO_BORDERS, columns, data));
         };
 
         asserter.accept(new Boolean[]{true, false}, new String[]{" 11  13  14 ", " 21         "});
@@ -484,7 +484,7 @@ public class AsciiTableTest {
     public void validateNullInHeader() {
         String[] headers = {"Lorem", null, "Dolor"};
         String[][] data = {{"11", "12", "13"}, {"21", null, "23"}};
-        String actual = AsciiTable.getTable(headers, null, data);
+        String actual = TablePrinter.getTable(headers, null, data);
         String expected = String.join(System.lineSeparator(),
                 "+-------+----+-------+",
                 "| Lorem |    | Dolor |",
@@ -500,7 +500,7 @@ public class AsciiTableTest {
     public void validateNullInData() {
         String[] headers = {"Lorem", "Ipsum", "Dolor"};
         String[][] data = {{"11", "12", "13"}, {"21", null, "23"}};
-        String actual = AsciiTable.getTable(headers, null, data);
+        String actual = TablePrinter.getTable(headers, null, data);
         String expected = String.join(System.lineSeparator(),
                 "+-------+-------+-------+",
                 "| Lorem | Ipsum | Dolor |",
@@ -518,7 +518,7 @@ public class AsciiTableTest {
 
         // Multiple different sized data columns, but the widest is as wide as the header
         String[][] data = {{"11", "12", "13"}, {"21", "22"}, {"31", "32", "33", "34"}};
-        String actual = AsciiTable.getTable(headers, null, data);
+        String actual = TablePrinter.getTable(headers, null, data);
         String expected = String.join(System.lineSeparator(),
                 "+-------+-------+-------+-----+",
                 "| Lorem | Ipsum | Dolor | Sit |",
@@ -533,7 +533,7 @@ public class AsciiTableTest {
 
         // The widest data row is now shorter than header
         data = new String[][]{{"11", "12", "13"}, {"21", "22"}, {"31", "32", "33"}};
-        actual = AsciiTable.getTable(headers, null, data);
+        actual = TablePrinter.getTable(headers, null, data);
         expected = String.join(System.lineSeparator(),
                 "+-------+-------+-------+-----+",
                 "| Lorem | Ipsum | Dolor | Sit |",
@@ -551,7 +551,7 @@ public class AsciiTableTest {
     public void validateTooFewHeaderColumns() {
         String[] headers = {"Lorem", "Ipsum", "Dolor"};
         String[][] data = {{"11", "12", "13"}, {"21", "22"}, {"31", "32", "33", "34"}};
-        String actual = AsciiTable.getTable(headers, null, data);
+        String actual = TablePrinter.getTable(headers, null, data);
         String expected = String.join(System.lineSeparator(),
                 "+-------+-------+-------+----+",
                 "| Lorem | Ipsum | Dolor |    |",
@@ -573,14 +573,14 @@ public class AsciiTableTest {
                           "+----+----+----+\n\n" +
                           "| 21 | 22 |    |\n\n" +
                           "+----+----+----+";
-        assertEquals(expected, AsciiTable.builder().data(data).lineSeparator("\n\n").asString());
+        assertEquals(expected, TablePrinter.builder().data(data).lineSeparator("\n\n").asString());
     }
 
     @Test
     public void writesToOutputStream() {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         String[][] data = {{"11", "12", "13"}, {"21", "22"}};
-        AsciiTable.builder().data(data).writeTo(baos);
+        TablePrinter.builder().data(data).writeTo(baos);
         String expected = String.join(System.lineSeparator(),
                 "+----+----+----+",
                 "| 11 | 12 | 13 |",
@@ -593,7 +593,7 @@ public class AsciiTableTest {
     @Test
     public void objectDataArray() {
         Object[][] data = {{"String", 123, Instant.ofEpochSecond(1621152246)}};
-        String actual = AsciiTable.getTable(data);
+        String actual = TablePrinter.getTable(data);
         String expected = String.join(System.lineSeparator(),
                 "+--------+-----+----------------------+",
                 "| String | 123 | 2021-05-16T08:04:06Z |",
@@ -604,7 +604,7 @@ public class AsciiTableTest {
     @Test
     public void calculatesCorrectColumnWidthWithLineBreak() {
         String[][] data = {{"String", "First line\nSecond line"}};
-        String actual = AsciiTable.getTable(data);
+        String actual = TablePrinter.getTable(data);
         String expected = String.join(System.lineSeparator(),
                 "+--------+-------------+",
                 "| String |  First line |",
@@ -615,7 +615,7 @@ public class AsciiTableTest {
 
     @Test
     public void calculatesCorrectColumnWidthWithLineBreakInHeaderAndFooter() {
-        String actual = AsciiTable.getTable(new String[]{"Multiline\nHeader"}, new String[]{"Multiline\nFooter"}, new String[][]{{"data"}});
+        String actual = TablePrinter.getTable(new String[]{"Multiline\nHeader"}, new String[]{"Multiline\nFooter"}, new String[][]{{"data"}});
         String expected = String.join(System.lineSeparator(),
                 "+-----------+",
                 "| Multiline |",
@@ -659,7 +659,7 @@ public class AsciiTableTest {
             }
         };
 
-        String actual = AsciiTable.builder().styler(styler).header(headers).footer(headers).data(data).asString();
+        String actual = TablePrinter.builder().styler(styler).header(headers).footer(headers).data(data).asString();
         assertEquals(String.format(
                 "+-------+--------+-------+%1$s" +
                 "|%2$s First %6$s|%3$s Second %6$s|%2$s Third %6$s|%1$s" +
@@ -679,7 +679,7 @@ public class AsciiTableTest {
         String[] headers = {"Lorem", "Ipsum", "Dolor", "Sit"};
         String[][] data = {{"11", "12", "13"}, {"21", "22"}, {"31", "32", "33", "34"}};
         assertThrows(IllegalArgumentException.class,
-                () -> AsciiTable.getTable(new Character[10], headers, null, data));
+                () -> TablePrinter.getTable(new Character[10], headers, null, data));
     }
 
     @Test
@@ -711,44 +711,44 @@ public class AsciiTableTest {
                 {"4", "Mars", "0.532", "0.11", "Carbon dioxide, Nitrogen, Argon"}};
 
         Column[] columns = new Column[]{new Column(), new Column(), new Column(), new Column(), new Column()};
-        assertArrayEquals(new int[]{3, 9, 7, 6, 33}, AsciiTable.getColWidths(columns, data, AsciiTable.BASIC_ASCII, null));
-        assertArrayEquals(new int[]{3, 9, 7, 6, 33}, AsciiTable.getColWidths(columns, data, AsciiTable.BASIC_ASCII, 100));
-        assertArrayEquals(new int[]{3, 9, 7, 6, 33}, AsciiTable.getColWidths(columns, data, AsciiTable.BASIC_ASCII, 64));
-        assertArrayEquals(new int[]{3, 9, 7, 6, 32}, AsciiTable.getColWidths(columns, data, AsciiTable.BASIC_ASCII, 63));
-        assertArrayEquals(new int[]{3, 9, 7, 6, 31}, AsciiTable.getColWidths(columns, data, AsciiTable.BASIC_ASCII, 62));
-        assertArrayEquals(new int[]{3, 7, 6, 5, 23}, AsciiTable.getColWidths(columns, data, AsciiTable.BASIC_ASCII, 50));
-        assertArrayEquals(new int[]{3, 4, 4, 4, 9}, AsciiTable.getColWidths(columns, data, AsciiTable.BASIC_ASCII, 30));
-        assertArrayEquals(new int[]{3, 4, 3, 3, 6}, AsciiTable.getColWidths(columns, data, AsciiTable.BASIC_ASCII, 25));
-        assertArrayEquals(new int[]{3, 3, 3, 3, 3}, AsciiTable.getColWidths(columns, data, AsciiTable.BASIC_ASCII, 21));
-        assertThrows(IllegalArgumentException.class, () -> AsciiTable.getColWidths(columns, data, AsciiTable.BASIC_ASCII, 20));
+        assertArrayEquals(new int[]{3, 9, 7, 6, 33}, TablePrinter.getColWidths(columns, data, TablePrinter.BASIC_ASCII, null));
+        assertArrayEquals(new int[]{3, 9, 7, 6, 33}, TablePrinter.getColWidths(columns, data, TablePrinter.BASIC_ASCII, 100));
+        assertArrayEquals(new int[]{3, 9, 7, 6, 33}, TablePrinter.getColWidths(columns, data, TablePrinter.BASIC_ASCII, 64));
+        assertArrayEquals(new int[]{3, 9, 7, 6, 32}, TablePrinter.getColWidths(columns, data, TablePrinter.BASIC_ASCII, 63));
+        assertArrayEquals(new int[]{3, 9, 7, 6, 31}, TablePrinter.getColWidths(columns, data, TablePrinter.BASIC_ASCII, 62));
+        assertArrayEquals(new int[]{3, 7, 6, 5, 23}, TablePrinter.getColWidths(columns, data, TablePrinter.BASIC_ASCII, 50));
+        assertArrayEquals(new int[]{3, 4, 4, 4, 9}, TablePrinter.getColWidths(columns, data, TablePrinter.BASIC_ASCII, 30));
+        assertArrayEquals(new int[]{3, 4, 3, 3, 6}, TablePrinter.getColWidths(columns, data, TablePrinter.BASIC_ASCII, 25));
+        assertArrayEquals(new int[]{3, 3, 3, 3, 3}, TablePrinter.getColWidths(columns, data, TablePrinter.BASIC_ASCII, 21));
+        assertThrows(IllegalArgumentException.class, () -> TablePrinter.getColWidths(columns, data, TablePrinter.BASIC_ASCII, 20));
 
-        assertArrayEquals(new int[]{3, 3, 3, 3, 3}, AsciiTable.getColWidths(columns, data, AsciiTable.BASIC_ASCII_NO_OUTSIDE_BORDER, 19));
-        assertThrows(IllegalArgumentException.class, () -> AsciiTable.getColWidths(columns, data, AsciiTable.BASIC_ASCII_NO_OUTSIDE_BORDER, 18));
+        assertArrayEquals(new int[]{3, 3, 3, 3, 3}, TablePrinter.getColWidths(columns, data, TablePrinter.BASIC_ASCII_NO_OUTSIDE_BORDER, 19));
+        assertThrows(IllegalArgumentException.class, () -> TablePrinter.getColWidths(columns, data, TablePrinter.BASIC_ASCII_NO_OUTSIDE_BORDER, 18));
 
-        assertArrayEquals(new int[]{3, 4, 4, 4, 9}, AsciiTable.getColWidths(columns, data, AsciiTable.NO_BORDERS, 24));
-        assertArrayEquals(new int[]{3, 3, 3, 3, 3}, AsciiTable.getColWidths(columns, data, AsciiTable.NO_BORDERS, 15));
-        assertThrows(IllegalArgumentException.class, () -> AsciiTable.getColWidths(columns, data, AsciiTable.NO_BORDERS, 14));
+        assertArrayEquals(new int[]{3, 4, 4, 4, 9}, TablePrinter.getColWidths(columns, data, TablePrinter.NO_BORDERS, 24));
+        assertArrayEquals(new int[]{3, 3, 3, 3, 3}, TablePrinter.getColWidths(columns, data, TablePrinter.NO_BORDERS, 15));
+        assertThrows(IllegalArgumentException.class, () -> TablePrinter.getColWidths(columns, data, TablePrinter.NO_BORDERS, 14));
 
 
         Column[] colMaxW = new Column[]{new Column().maxWidth(10), new Column().maxWidth(7, OverflowBehaviour.NEWLINE), new Column().maxWidth(5, OverflowBehaviour.CLIP_RIGHT), new Column(), new Column().maxWidth(20, OverflowBehaviour.ELLIPSIS_RIGHT)};
-        assertArrayEquals(new int[]{3, 7, 5, 6, 20}, AsciiTable.getColWidths(colMaxW, data, AsciiTable.BASIC_ASCII, null));
-        assertArrayEquals(new int[]{3, 7, 5, 6, 20}, AsciiTable.getColWidths(colMaxW, data, AsciiTable.BASIC_ASCII, 47));
-        assertArrayEquals(new int[]{3, 7, 5, 6, 19}, AsciiTable.getColWidths(colMaxW, data, AsciiTable.BASIC_ASCII, 46));
-        assertArrayEquals(new int[]{3, 4, 4, 4, 9}, AsciiTable.getColWidths(colMaxW, data, AsciiTable.BASIC_ASCII, 30));
-        assertArrayEquals(new int[]{3, 3, 3, 3, 3}, AsciiTable.getColWidths(colMaxW, data, AsciiTable.BASIC_ASCII, 21));
-        assertThrows(IllegalArgumentException.class, () -> AsciiTable.getColWidths(colMaxW, data, AsciiTable.BASIC_ASCII, 20));
+        assertArrayEquals(new int[]{3, 7, 5, 6, 20}, TablePrinter.getColWidths(colMaxW, data, TablePrinter.BASIC_ASCII, null));
+        assertArrayEquals(new int[]{3, 7, 5, 6, 20}, TablePrinter.getColWidths(colMaxW, data, TablePrinter.BASIC_ASCII, 47));
+        assertArrayEquals(new int[]{3, 7, 5, 6, 19}, TablePrinter.getColWidths(colMaxW, data, TablePrinter.BASIC_ASCII, 46));
+        assertArrayEquals(new int[]{3, 4, 4, 4, 9}, TablePrinter.getColWidths(colMaxW, data, TablePrinter.BASIC_ASCII, 30));
+        assertArrayEquals(new int[]{3, 3, 3, 3, 3}, TablePrinter.getColWidths(colMaxW, data, TablePrinter.BASIC_ASCII, 21));
+        assertThrows(IllegalArgumentException.class, () -> TablePrinter.getColWidths(colMaxW, data, TablePrinter.BASIC_ASCII, 20));
 
 
         Column[] colMinW = new Column[]{new Column().minWidth(5), new Column().minWidth(1), new Column().minWidth(7), new Column().minWidth(3), new Column().minWidth(10)};
-        assertArrayEquals(new int[]{5, 9, 7, 6, 33}, AsciiTable.getColWidths(colMinW, data, AsciiTable.BASIC_ASCII, null));
-        assertArrayEquals(new int[]{5, 9, 7, 6, 33}, AsciiTable.getColWidths(colMinW, data, AsciiTable.BASIC_ASCII, 66));
-        assertArrayEquals(new int[]{5, 9, 7, 6, 32}, AsciiTable.getColWidths(colMinW, data, AsciiTable.BASIC_ASCII, 65));
-        assertArrayEquals(new int[]{5, 5, 7, 4, 18}, AsciiTable.getColWidths(colMinW, data, AsciiTable.BASIC_ASCII, 45));
-        assertArrayEquals(new int[]{5, 3, 7, 3, 10}, AsciiTable.getColWidths(colMinW, data, AsciiTable.BASIC_ASCII, 34));
-        assertThrows(IllegalArgumentException.class, () -> AsciiTable.getColWidths(colMinW, data, AsciiTable.BASIC_ASCII, 33));
+        assertArrayEquals(new int[]{5, 9, 7, 6, 33}, TablePrinter.getColWidths(colMinW, data, TablePrinter.BASIC_ASCII, null));
+        assertArrayEquals(new int[]{5, 9, 7, 6, 33}, TablePrinter.getColWidths(colMinW, data, TablePrinter.BASIC_ASCII, 66));
+        assertArrayEquals(new int[]{5, 9, 7, 6, 32}, TablePrinter.getColWidths(colMinW, data, TablePrinter.BASIC_ASCII, 65));
+        assertArrayEquals(new int[]{5, 5, 7, 4, 18}, TablePrinter.getColWidths(colMinW, data, TablePrinter.BASIC_ASCII, 45));
+        assertArrayEquals(new int[]{5, 3, 7, 3, 10}, TablePrinter.getColWidths(colMinW, data, TablePrinter.BASIC_ASCII, 34));
+        assertThrows(IllegalArgumentException.class, () -> TablePrinter.getColWidths(colMinW, data, TablePrinter.BASIC_ASCII, 33));
 
 
-        assertArrayEquals(new int[]{3, 5, 4, 5, 13}, AsciiTable.getColWidths(colMaxW, data, AsciiTable.NO_BORDERS, 30));
+        assertArrayEquals(new int[]{3, 5, 4, 5, 13}, TablePrinter.getColWidths(colMaxW, data, TablePrinter.NO_BORDERS, 30));
         String expected = String.join(System.lineSeparator(),
                 " 1  Mer  0.  0.0      minimal ",
                 "    cur        6              ",
@@ -759,7 +759,7 @@ public class AsciiTableTest {
                 "     th        0              ",
                 " 4  Mar  0.  0.1  Carbon dio… ",
                 "      s        1              ");
-        assertEquals(expected, AsciiTable.builder().data(colMaxW, data).border(AsciiTable.NO_BORDERS).maxTableWidth(30).asString());
+        assertEquals(expected, TablePrinter.builder().data(colMaxW, data).border(TablePrinter.NO_BORDERS).maxTableWidth(30).asString());
     }
 
     @Test
@@ -780,8 +780,8 @@ public class AsciiTableTest {
                 "+---+---------+----------+------+---------------------------------+"
         );
 
-        String actual = AsciiTable.getTable(
-                AsciiTable.RE_STRUCTURED_TEXT, planets,
+        String actual = TablePrinter.getTable(
+                TablePrinter.RE_STRUCTURED_TEXT, planets,
                 Arrays.asList(
                     new Column().with(planet -> Integer.toString(planet.num)),
                     new Column().header("Name").footer("Average").with(planet -> planet.name),
@@ -796,7 +796,7 @@ public class AsciiTableTest {
     }
 
     private static void assertParagraphs(OverflowBehaviour overflowBehaviour, String... expectedLines) {
-        String actual = AsciiTable.getTable(paragraphs.entrySet(), Arrays.asList(
+        String actual = TablePrinter.getTable(paragraphs.entrySet(), Arrays.asList(
                 new Column().header("Long first header").maxWidth(18, overflowBehaviour).with(Map.Entry::getKey),
                 new Column().header("An even\nlonger second super header with line breaks").dataAlign(LEFT).maxWidth(30, overflowBehaviour).with(Map.Entry::getValue)));
 
@@ -805,7 +805,7 @@ public class AsciiTableTest {
     }
 
     private static void assertJustify(String expected, String str, HorizontalAlign align, int length, int minPadding) throws IOException {
-        String actual = AsciiTable.justify(str, align, length, minPadding);
+        String actual = TablePrinter.justify(str, align, length, minPadding);
         assertEquals(expected, actual);
     }
 

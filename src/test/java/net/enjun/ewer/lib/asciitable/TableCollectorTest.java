@@ -1,8 +1,8 @@
 package net.enjun.ewer.lib.asciitable;
 
-import net.enjun.ewer.lib.asciitable.AsciiTable;
+import net.enjun.ewer.lib.asciitable.TablePrinter;
 import net.enjun.ewer.lib.asciitable.Column;
-import net.enjun.ewer.lib.asciitable.AsciiTableCollector;
+import net.enjun.ewer.lib.asciitable.TableCollector;
 import net.enjun.ewer.lib.asciitable.HorizontalAlign;
 import net.enjun.ewer.lib.asciitable.ColumnData;
 import static org.junit.Assert.assertEquals;
@@ -20,7 +20,7 @@ import java.util.stream.IntStream;
 
 import org.junit.Test;
 
-public class AsciiTableCollectorTest {
+public class TableCollectorTest {
 
     static class Person {
         final int id;
@@ -52,7 +52,7 @@ public class AsciiTableCollectorTest {
 
     @SuppressWarnings("unchecked")
     private Collector<Person, Object, String> collector() {
-        return (Collector<Person, Object, String>) AsciiTableCollector.toAsciiTable(columns());
+        return (Collector<Person, Object, String>) TableCollector.toTable(columns());
     }
 
     @Test
@@ -60,8 +60,8 @@ public class AsciiTableCollectorTest {
         List<Person> people = samplePeople();
         List<ColumnData<Person>> columns = columns();
 
-        String expected = AsciiTable.getTable(people, columns);
-        String actual = people.stream().collect(AsciiTableCollector.toAsciiTable(columns));
+        String expected = TablePrinter.getTable(people, columns);
+        String actual = people.stream().collect(TableCollector.toTable(columns));
 
         assertEquals(expected, actual);
     }
@@ -71,9 +71,9 @@ public class AsciiTableCollectorTest {
         List<Person> people = samplePeople();
         List<ColumnData<Person>> columns = columns();
 
-        Character[] border = AsciiTable.BASIC_ASCII;
-        String expected = AsciiTable.getTable(border, people, columns);
-        String actual = people.stream().collect(AsciiTableCollector.toAsciiTable(border, columns));
+        Character[] border = TablePrinter.BASIC_ASCII;
+        String expected = TablePrinter.getTable(border, people, columns);
+        String actual = people.stream().collect(TableCollector.toTable(border, columns));
 
         assertEquals(expected, actual);
     }
@@ -83,9 +83,9 @@ public class AsciiTableCollectorTest {
         List<Person> people = samplePeople();
         List<ColumnData<Person>> columns = columns();
 
-        String expected = AsciiTable.getTable(people, columns);
+        String expected = TablePrinter.getTable(people, columns);
         String actual = people.stream()
-                .collect(AsciiTableCollector.toAsciiTable(columns.get(0), columns.get(1), columns.get(2)));
+                .collect(TableCollector.toTable(columns.get(0), columns.get(1), columns.get(2)));
 
         assertEquals(expected, actual);
     }
@@ -95,11 +95,11 @@ public class AsciiTableCollectorTest {
         List<Person> people = samplePeople();
         List<ColumnData<Person>> columns = columns();
 
-        Character[] border = AsciiTable.BASIC_ASCII;
+        Character[] border = TablePrinter.BASIC_ASCII;
 
-        String expected = AsciiTable.getTable(border, people, columns);
+        String expected = TablePrinter.getTable(border, people, columns);
         String actual = people.stream()
-                .collect(AsciiTableCollector.toAsciiTable(border, columns.get(0), columns.get(1), columns.get(2)));
+                .collect(TableCollector.toTable(border, columns.get(0), columns.get(1), columns.get(2)));
 
         assertEquals(expected, actual);
     }
@@ -114,16 +114,16 @@ public class AsciiTableCollectorTest {
         List<ColumnData<Person>> columns = columns();
 
         // expected using existing collection-based API (ordered)
-        String expected = AsciiTable.getTable(people, columns);
+        String expected = TablePrinter.getTable(people, columns);
 
         // actual using the optimized collector on a parallel stream
-        String actualParallel = people.parallelStream().collect(AsciiTableCollector.toAsciiTable(columns));
+        String actualParallel = people.parallelStream().collect(TableCollector.toTable(columns));
         assertEquals(expected, actualParallel);
 
         // also ensure parallel border overload matches
-        Character[] border = AsciiTable.BASIC_ASCII;
-        String expectedBorder = AsciiTable.getTable(border, people, columns);
-        String actualParallelBorder = people.parallelStream().collect(AsciiTableCollector.toAsciiTable(border, columns));
+        Character[] border = TablePrinter.BASIC_ASCII;
+        String expectedBorder = TablePrinter.getTable(border, people, columns);
+        String actualParallelBorder = people.parallelStream().collect(TableCollector.toTable(border, columns));
         assertEquals(expectedBorder, actualParallelBorder);
     }
     
@@ -202,7 +202,7 @@ public class AsciiTableCollectorTest {
         String combinedTable = finisher.apply(combined);
 
         // expected table built using sequential API for exact ordering and formatting parity
-        String expected = AsciiTable.getTable(Arrays.asList(a1, a2, b1), columns());
+        String expected = TablePrinter.getTable(Arrays.asList(a1, a2, b1), columns());
 
         assertEquals("Combined finisher output should match expected table for appended rows", expected, combinedTable);
     }

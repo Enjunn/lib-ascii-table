@@ -26,7 +26,7 @@ public class Table {
   private static final int UNLIMITED_WIDTH = Integer.MAX_VALUE;
 
   private String lineSeparator = System.lineSeparator();
-  private Character[] border = AsciiTable.BASIC_ASCII;
+  private Character[] border = TablePrinter.BASIC_ASCII;
   private Styler styler;
   private Integer maxWidth;
   private Integer fixedWidth;
@@ -50,7 +50,7 @@ public class Table {
     return this;
   }
 
-  /** Set the border style. Default is {@link AsciiTable#BASIC_ASCII}. */
+  /** Set the border style. Default is {@link TablePrinter#BASIC_ASCII}. */
   public Table border(Character[] border) {
     this.border = Objects.requireNonNull(border, "border cannot be null");
     return this;
@@ -342,7 +342,7 @@ public class Table {
     }
     try {
       OutputStreamWriter osw = new OutputStreamWriter(os);
-      AsciiTable.writeTable(osw, lineSeparator, border, rawColumns, data, styler, maxWidth, fixedWidth, ambiguousWide);
+      TablePrinter.writeTable(osw, lineSeparator, border, rawColumns, data, styler, maxWidth, fixedWidth, ambiguousWide);
       osw.flush();
     } catch (IOException e) {
       throw new UncheckedIOException(e);

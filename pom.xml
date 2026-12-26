@@ -18,7 +18,7 @@
     Forked 2026-12-25 from https://github.com/freva/ascii-table
 
     History:
-    v1.0.0 - fork and enhanced of ascii-table 1.13.0
+    v1.0.0 - fork and enhanced rewrite of ascii-table 1.13.0
     - remove org.jspecify and all other runtime dependencies
     - refactor into net.enjun.ewer.lib.asciitable
     - rewrite unit tests for JUnit 4.13.2    

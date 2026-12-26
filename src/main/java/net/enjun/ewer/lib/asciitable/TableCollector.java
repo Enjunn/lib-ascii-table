@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.stream.Collector;
 
 /**
- * Utility collector to convert a Stream of objects into an ASCII table String using {@link AsciiTable}.
+ * Utility collector to convert a Stream of objects into an ASCII table String using {@link TablePrinter}.
  *
  * This implementation is optimized to map each element exactly once to a row (String[])
  * while accumulating. It avoids creating an intermediate {@code List<T>} of original elements.
@@ -15,8 +15,8 @@ import java.util.stream.Collector;
  * @author oswaldo.bapvic.jr
  * @since 1.13.0
  */
-public final class AsciiTableCollector {
-    private AsciiTableCollector() {}
+public final class TableCollector {
+    private TableCollector() {}
 
     /**
      * Generic accumulator that maps elements to rows and accumulates them.
@@ -55,7 +55,7 @@ public final class AsciiTableCollector {
 
         String finish() {
             String[][] data = rows.toArray(new String[rows.size()][]);
-            return border == null ? AsciiTable.getTable(rawColumns, data) : AsciiTable.getTable(border, rawColumns, data);
+            return border == null ? TablePrinter.getTable(rawColumns, data) : TablePrinter.getTable(border, rawColumns, data);
         }
     }
 
@@ -80,14 +80,14 @@ public final class AsciiTableCollector {
      *
      * Example:
      * <pre>{@code
-     * String table = people.stream().collect(AsciiTableCollector.toAsciiTable(columns));
+     * String table = people.stream().collect(TableCollector.toTable(columns));
      * }</pre>
      *
      * @param columns column definitions and getters used to extract cell values from stream elements
      * @param <T> element type of the stream
      * @return Collector producing the rendered table string
      */
-    public static <T> Collector<T, ?, String> toAsciiTable(List<ColumnData<T>> columns) {
+    public static <T> Collector<T, ?, String> toTable(List<ColumnData<T>> columns) {
         Objects.requireNonNull(columns, "columns cannot be null");
         return createCollector(null, columns);
     }
@@ -98,16 +98,16 @@ public final class AsciiTableCollector {
      *
      * Example:
      * <pre>{@code
-     * String table = people.stream().collect(AsciiTableCollector
-     *                      .toAsciiTable(AsciiTable.FANCY_ASCII, columns));
+     * String table = people.stream().collect(TableCollector
+     *                      .toTable(TablePrinter.FANCY_ASCII, columns));
      * }</pre>
      *
-     * @param border border character array (see {@link AsciiTable} constants)
+     * @param border border character array (see {@link TablePrinter} constants)
      * @param columns column definitions and getters used to extract cell values from stream elements
      * @param <T> element type of the stream
      * @return Collector producing the rendered table string
      */
-    public static <T> Collector<T, ?, String> toAsciiTable(Character[] border, List<ColumnData<T>> columns) {
+    public static <T> Collector<T, ?, String> toTable(Character[] border, List<ColumnData<T>> columns) {
         Objects.requireNonNull(columns, "columns cannot be null");
         Objects.requireNonNull(border, "border cannot be null");
         return createCollector(border, columns);
@@ -121,9 +121,9 @@ public final class AsciiTableCollector {
      * @return Collector producing the rendered table string
      */
     @SafeVarargs
-    public static <T> Collector<T, ?, String> toAsciiTable(ColumnData<T>... columns) {
+    public static <T> Collector<T, ?, String> toTable(ColumnData<T>... columns) {
         Objects.requireNonNull(columns, "columns cannot be null");
-        return toAsciiTable(Arrays.asList(columns));
+        return toTable(Arrays.asList(columns));
     }
 
     /**
@@ -135,9 +135,9 @@ public final class AsciiTableCollector {
      * @return Collector producing the rendered table string
      */
     @SafeVarargs
-    public static <T> Collector<T, ?, String> toAsciiTable(Character[] border, ColumnData<T>... columns) {
+    public static <T> Collector<T, ?, String> toTable(Character[] border, ColumnData<T>... columns) {
         Objects.requireNonNull(border, "border cannot be null");
         Objects.requireNonNull(columns, "columns cannot be null");
-        return toAsciiTable(border, Arrays.asList(columns));
+        return toTable(border, Arrays.asList(columns));
     }
 }

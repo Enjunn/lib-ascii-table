@@ -13,11 +13,11 @@ Maven:
 <dependency>
   <groupId>enjun.ewer.lib</groupId>
   <artifactId>ascii-table</artifactId>
-  <version>2.0.0</version>
+  <version>1.0.0</version>
 </dependency>
 ```
 
-Gradle: `compile 'enjun.ewer.lib:ascii-table:2.0.0'`
+Gradle: `compile 'enjun.ewer.lib:ascii-table:1.0.0'`
 
 JDK 21. No runtime dependencies.
 
@@ -26,13 +26,13 @@ JDK 21. No runtime dependencies.
 One-shot print from arrays:
 
 ```java
-import net.enjun.ewer.lib.asciitable.AsciiTable;
+import net.enjun.ewer.lib.asciitable.TablePrinter;
 
 String[] headers = {"Name", "Mass"};
 String[][] data = {
         {"Earth", "1.00"},
         {"Mars", "0.11"}};
-System.out.println(AsciiTable.getTable(headers, data));
+System.out.println(TablePrinter.getTable(headers, data));
 ```
 
 ```
